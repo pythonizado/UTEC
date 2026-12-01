@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informes</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="utec-sitio">
+    {% include "diagnostico/partials/cabecera.html" %}
+    <main class="utec-contenido">
+        <div class="professor-container">
+        <h1 class="professor-title"> Informes</h1>
+            <a href="{% url 'correctas_por_pregunta' %}" class="btn-action" >
+                Correctas por Pregunta
+            </a>
+            <br>
+            <a href="{% url 'opciones_por_pregunta' %}" class="btn-action" >
+                Opciones seleccionadas
+            </a>
+            <br>
+            <a href="{% url 'correctas_por_bloque' %}" class="btn-action" >
+            Correctas por Bloque
+            </a>
+            <br>
+            <a href="{% url 'comparacion_bloques' %}" class="btn-action" >
+                Comparación de Bloques
+            </a>
+            <br>
+            <a href="{% url 'buscar_estudiante' %}" class="btn-action" >
+                Ver prueba de un Estudiante
+            </a>
+            <br>
+             <a href="{% url 'todito' %}" class="btn-action" >
+                Ver todas las respuestas
+            </a>
+            <br>
+            <a href="{% url 'pagina_profesor' %}" class="btn-action" id="volver"  > Volver al Menú del Profesor</a>
+        </div>
+    </main>
+    {% include "diagnostico/partials/pie.html" %}
+</body>
+</html>

@@ -1,4 +1,6 @@
 #views.py
+from functools import wraps
+
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login
@@ -15,6 +17,17 @@ from .models import Estudiante
 
 
 
+
+
+def profesor_requerido(vista):
+    @login_required
+    @wraps(vista)
+    def verificar_permiso(request, *args, **kwargs):
+        if not (hasattr(request.user, 'profesor') or request.user.is_superuser):
+            return redirect('pagina_no_autorizada')
+        return vista(request, *args, **kwargs)
+
+    return verificar_permiso
 
 
 #-------------no se usa----------------------
@@ -54,12 +67,14 @@ def custom_login(request):
 #
 @login_required
 def pagina_estudiante(request):
-    # Obtener el estudiante autenticado
-    estudiante = Estudiante.objects.get(user=request.user)
+    try:
+        estudiante = Estudiante.objects.get(user=request.user)
+    except Estudiante.DoesNotExist:
+        return redirect('pagina_no_autorizada')
 
     # Verificar si el estudiante ya ha respondido el formulario
     if Respuesta.objects.filter(estudianteFK=estudiante).exists():
-        return render(request, 'diagnostico/formulario_completado.html')
+        return render(request, 'diagnostico/estudiantes/formulario_completado.html')
 
     # Obtener las 24 preguntas
     preguntas = Pregunta.objects.all()[:24]
@@ -84,7 +99,7 @@ def pagina_estudiante(request):
         forms = [RespuestaForm(prefix=f'pregunta_{pregunta.id_pregunta}') for pregunta in preguntas]
         preguntas_forms = zip(preguntas, forms)
 
-    return render(request, 'diagnostico/pagina_estudiante.html', {
+    return render(request, 'diagnostico/estudiantes/pagina_estudiante.html', {
         'preguntas_forms': preguntas_forms
     })
 
@@ -92,13 +107,13 @@ def pagina_estudiante(request):
 
 
 def respuestas_guardadas(request):
-    return render(request, 'diagnostico/respuestas_guardadas.html')
+    return render(request, 'diagnostico/estudiantes/respuestas_guardadas.html')
 
 
 
-@login_required
+@profesor_requerido
 def pagina_profesor(request):
-    return render(request, 'diagnostico/pagina_profesor.html')
+    return render(request, 'diagnostico/gestion/pagina_profesor.html')
 
 
 #
@@ -115,6 +130,7 @@ from django.contrib import messages
 from .models import Estudiante, Carrera
 
 
+@profesor_requerido
 def importar_estudiantes(request):
     if request.method == 'POST':
         archivo = request.FILES['archivo_excel']
@@ -169,16 +185,12 @@ def importar_estudiantes(request):
 
         return redirect('pagina_profesor')
 
-    return render(request, 'diagnostico/importar_estudiantes.html')
+    return render(request, 'diagnostico/gestion/importar_estudiantes.html')
 
 #----------------------------------------------------------------
 
-@login_required
+@profesor_requerido
 def registrar_estudiante(request):
-    # Verificar si el usuario es un profesor
-    if not (hasattr(request.user, 'profesor') or request.user.is_superuser):
-        return redirect('pagina_no_autorizada')
-
     if request.method == 'POST':
         form = RegistrarEstudianteForm(request.POST)
         if form.is_valid():
@@ -208,14 +220,10 @@ def registrar_estudiante(request):
                 form.add_error('documento', 'Error al crear el usuario. Intente nuevamente.')
     else:
         form = RegistrarEstudianteForm()
-    return render(request, 'diagnostico/registrar_estudiante.html', {'form': form})
+    return render(request, 'diagnostico/gestion/registrar_estudiante.html', {'form': form})
 
-@login_required
+@profesor_requerido
 def registrar_profesor(request):
-    # Verificar si el usuario es un profesor o un superUser
-    if not (hasattr(request.user, 'profesor') or request.user.is_superuser):
-        return redirect('pagina_no_autorizada')
-
     if request.method == 'POST':
         form = RegistrarProfesorForm(request.POST)
         if form.is_valid():
@@ -245,11 +253,11 @@ def registrar_profesor(request):
                 form.add_error('documento', 'Error al crear el usuario. Intente nuevamente.')
     else:
         form = RegistrarProfesorForm()
-    return render(request, 'diagnostico/registrar_profesor.html', {'form': form})
+    return render(request, 'diagnostico/gestion/registrar_profesor.html', {'form': form})
 
 #--------no la pienso usar pero la dejo por las dudas------------
 def registro_exitoso(request):
-    return render(request, 'diagnostico/registro_exitoso.html')
+    return render(request, 'diagnostico/gestion/registro_exitoso.html')
 
 #--------solo se usa cuando alquien intenta acceder sin credenciales-------
 def pagina_no_autorizada(request):
@@ -257,17 +265,14 @@ def pagina_no_autorizada(request):
 
 
 #---------pagina principal donde están todos los enlaces a los diferentes informes----
-@login_required
+@profesor_requerido
 def informes(request):
-    return render(request, 'diagnostico/allInformes.html')
+    return render(request, 'diagnostico/informes/menu.html')
 
 
 #--------creo una carrera--------
-@login_required
+@profesor_requerido
 def crear_carrera(request):
-    if not (hasattr(request.user, 'profesor') or request.user.is_superuser):
-        return redirect('pagina_no_autorizada')
-
     if request.method == 'POST':
         form = RegistrarCarreraForm(request.POST)
         if form.is_valid():
@@ -281,7 +286,7 @@ def crear_carrera(request):
 
     else:
         form = RegistrarCarreraForm()
-    return render(request, 'diagnostico/crear_carrera.html', {'form': form})
+    return render(request, 'diagnostico/gestion/crear_carrera.html', {'form': form})
 
 
 #
@@ -292,6 +297,7 @@ def crear_carrera(request):
 
 
 
+@profesor_requerido
 def correctas_por_pregunta(request):
 
     # Obtener parámetros de filtro (carrera y pregunta)
@@ -304,16 +310,16 @@ def correctas_por_pregunta(request):
     total_correctas = None
 
     # Manejar el caso en que carrera_id es None o 'None'
-    if carrera_id is None or carrera_id == 'None':
-        carrera_id = 100  # ID de la carrera "Todas"
+    if carrera_id in ('', 'None', '100'):
+        carrera_id = None
 
     # Verificar si se han enviado los filtros
-    if carrera_id or pregunta_id:
+    if carrera_id or pregunta_id or exportar_excel:
         # Filtrar respuestas correctas
         respuestas = Respuesta.objects.all()
 
         # Filtrar por carrera (excepto si es "Todas")
-        if carrera_id and carrera_id != '100':  # Asegúrate de comparar con cadena si viene como cadena
+        if carrera_id:
             respuestas = respuestas.filter(estudianteFK__carrera_id=carrera_id)
 
         # Filtrar por pregunta
@@ -322,7 +328,9 @@ def correctas_por_pregunta(request):
 
 
         # Filtrar respuestas correctas
-        respuestas_correctas = respuestas.filter(seleccion=F('preguntaFK__respuestaOK'))
+        respuestas_correctas = respuestas.filter(seleccion=F('preguntaFK__respuestaOK')).select_related(
+            'estudianteFK', 'preguntaFK'
+        ).order_by('pk')
         total_correctas = respuestas_correctas.count()
 
     # Exportar a Excel si se solicita
@@ -336,12 +344,11 @@ def correctas_por_pregunta(request):
         ws.append(["Nombre del Estudiante", "Documento del Estudiante", "Pregunta Seleccionada"])
 
         # Agregar datos
-        pregunta_seleccionada = Pregunta.objects.get(id_pregunta=pregunta_id).descripcion if pregunta_id else "N/A"
         for respuesta in respuestas_correctas:
             ws.append([
                 respuesta.estudianteFK.nombre,
                 respuesta.estudianteFK.documento,
-                pregunta_seleccionada
+                respuesta.preguntaFK.descripcion
             ])
 
         # Crear una respuesta HTTP con el archivo Excel
@@ -352,7 +359,7 @@ def correctas_por_pregunta(request):
         return response
 
     # Renderizar la plantilla con los datos
-    return render(request, 'diagnostico/correctas_por_pregunta.html', {
+    return render(request, 'diagnostico/informes/correctas_por_pregunta.html', {
         'total_correctas': total_correctas,
         'carreras': Carrera.objects.all(),
         'respuestas_correctas': respuestas_correctas,
@@ -362,6 +369,7 @@ def correctas_por_pregunta(request):
     })
 
 
+@profesor_requerido
 def opciones_por_pregunta(request):
     # Obtener parámetros de filtro (carrera y pregunta)
     carrera_id = request.GET.get('carrera')
@@ -374,16 +382,18 @@ def opciones_por_pregunta(request):
     total_respuestas = 0
 
     # Manejar el caso en que carrera_id es None o 'None'
-    if carrera_id is None or carrera_id == 'None':
-        carrera_id = 100  # ID de la carrera "Todas"
+    if carrera_id in ('', 'None', '100'):
+        carrera_id = None
 
     # Verificar si se han enviado los filtros
     if pregunta_id:  # Pregunta es obligatoria
         # Filtrar respuestas
-        respuestas = Respuesta.objects.filter(preguntaFK_id=pregunta_id)
+        respuestas = Respuesta.objects.filter(preguntaFK_id=pregunta_id).select_related(
+            'estudianteFK'
+        ).order_by('pk')
 
         # Filtrar por carrera (excepto si es "Todas")
-        if carrera_id and carrera_id != '100':  # Asegúrate de comparar con cadena si viene como cadena
+        if carrera_id:
             respuestas = respuestas.filter(estudianteFK__carrera_id=carrera_id)
 
         # Agrupar respuestas por selección (A, B, C, D)
@@ -407,16 +417,18 @@ def opciones_por_pregunta(request):
         ws = wb.active
         ws.title = "Opciones por Pregunta"
 
-        # Agregar encabezados
-        ws.append(["Opción", "Cantidad de Respuestas"])
+        ws.append(["Respuesta correcta", respuesta_correcta])
+        ws.append(["Total de respuestas", total_respuestas])
 
-        # Agregar datos
         for opcion, respuestas in respuestas_agrupadas.items():
-            ws.append([opcion, respuestas.count()])
-
-        # Agregar la respuesta correcta y el total de respuestas
-        ws.append(["Respuesta Correcta", respuesta_correcta])
-        ws.append(["Total de Respuestas", total_respuestas])
+            estudiantes = list(respuestas)
+            ws.append([])
+            ws.append([f"Respuestas {opcion} ({len(estudiantes)})"])
+            ws.append(["Nombre del Estudiante", "Documento del Estudiante"])
+            for respuesta in estudiantes:
+                ws.append([respuesta.estudianteFK.nombre, respuesta.estudianteFK.documento])
+            if not estudiantes:
+                ws.append(["No hay respuestas con esta selección."])
 
         # Crear una respuesta HTTP con el archivo Excel
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
@@ -426,7 +438,7 @@ def opciones_por_pregunta(request):
         return response
 
     # Renderizar la plantilla con los datos
-    return render(request, 'diagnostico/opciones_por_pregunta.html', {
+    return render(request, 'diagnostico/informes/opciones_por_pregunta.html', {
         'respuestas_agrupadas': respuestas_agrupadas,
         'respuesta_correcta': respuesta_correcta,
         'total_respuestas': total_respuestas,
@@ -446,6 +458,7 @@ from django.shortcuts import render
 from openpyxl import Workbook
 from .models import Respuesta, Carrera, Bloque, Estudiante
 
+@profesor_requerido
 def correctas_por_bloque(request):
     # Obtener parámetros de filtro (carrera, bloque y cantidad de correctas)
     carrera_id = request.GET.get('carrera')
@@ -458,8 +471,8 @@ def correctas_por_bloque(request):
     bloques_disponibles = Bloque.choices  # Acceder a las opciones de Bloque directamente
 
     # Manejar el caso en que carrera_id es None o 'None'
-    if carrera_id is None or carrera_id == 'None':
-        carrera_id = 100  # ID de la carrera "Todas"
+    if carrera_id in ('', 'None', '100'):
+        carrera_id = None
 
     # Filtrar estudiantes si se proporcionan los filtros
     if bloque and cantidad_correctas:
@@ -468,7 +481,7 @@ def correctas_por_bloque(request):
 
         # Filtrar estudiantes (excepto si es "Todas")
         estudiantes = Estudiante.objects.all()
-        if carrera_id and carrera_id != '100':  # Asegúrate de comparar con cadena si viene como cadena
+        if carrera_id:
             estudiantes = estudiantes.filter(carrera_id=carrera_id)
 
         # Filtrar estudiantes con la cantidad de correctas en el bloque seleccionado
@@ -511,13 +524,13 @@ def correctas_por_bloque(request):
         return response
 
     # Renderizar la plantilla con los datos
-    return render(request, 'diagnostico/correctas_por_bloque.html', {
+    return render(request, 'diagnostico/informes/correctas_por_bloque.html', {
         'estudiantes_filtrados': estudiantes_filtrados,
         'carreras': Carrera.objects.all(),
         'bloques_disponibles': bloques_disponibles,
         'carrera_seleccionada': int(carrera_id) if carrera_id else None,
         'bloque_seleccionado': bloque,
-        'cantidad_correctas_seleccionada': cantidad_correctas,
+        'cantidad_correctas_seleccionada': request.GET.get('cantidad_correctas'),
     })
 
 #
@@ -533,6 +546,7 @@ from django.shortcuts import render
 from openpyxl import Workbook
 from .models import Respuesta, Carrera, Bloque, Estudiante
 
+@profesor_requerido
 def comparacion_bloques(request):
     # Obtener parámetros de filtro (carrera, bloque1, bloque2 y cantidad de correctas)
     carrera_id = request.GET.get('carrera')
@@ -546,8 +560,8 @@ def comparacion_bloques(request):
     bloques_disponibles = Bloque.choices  # Acceder a las opciones de Bloque directamente
 
     # Manejar el caso en que carrera_id es None o 'None'
-    if carrera_id is None or carrera_id == 'None':
-        carrera_id = 100  # ID de la carrera "Todas"
+    if carrera_id in ('', 'None', '100'):
+        carrera_id = None
 
     # Filtrar estudiantes si se proporcionan los filtros
     if bloque1 and bloque2 and cantidad_correctas:
@@ -556,7 +570,7 @@ def comparacion_bloques(request):
 
         # Filtrar estudiantes (excepto si es "Todas")
         estudiantes = Estudiante.objects.all()
-        if carrera_id and carrera_id != '100':  # Asegúrate de comparar con cadena si viene como cadena
+        if carrera_id:
             estudiantes = estudiantes.filter(carrera_id=carrera_id)
 
         # Filtrar estudiantes con la cantidad de correctas en los bloques seleccionados
@@ -591,7 +605,7 @@ def comparacion_bloques(request):
         ws.title = "Comparación de Bloques"
 
         # Agregar encabezados
-        ws.append(["Nombre del Estudiante", "Documento del Estudiante", f"Correctas en {bloque1}", f"Correctas en {bloque2}"])
+        ws.append(["Nombre", "Documento", f"Correctas en {bloque1}", f"Correctas en {bloque2}"])
 
         # Agregar datos
         for estudiante_info in estudiantes_filtrados:
@@ -608,14 +622,14 @@ def comparacion_bloques(request):
         return response
 
     # Renderizar la plantilla con los datos
-    return render(request, 'diagnostico/comparacion_bloques.html', {
+    return render(request, 'diagnostico/informes/comparacion_bloques.html', {
         'estudiantes_filtrados': estudiantes_filtrados,
         'carreras': Carrera.objects.all(),
         'bloques_disponibles': bloques_disponibles,
         'carrera_seleccionada': int(carrera_id) if carrera_id else None,
         'bloque1_seleccionado': bloque1,
         'bloque2_seleccionado': bloque2,
-        'cantidad_correctas_seleccionada': cantidad_correctas,
+        'cantidad_correctas_seleccionada': request.GET.get('cantidad_correctas'),
     })
 
 #
@@ -625,7 +639,7 @@ def comparacion_bloques(request):
 #
 
 
-@login_required
+@profesor_requerido
 def buscar_estudiante(request):
     if request.method == 'POST':
         form = DocumentoEstudianteForm(request.POST)
@@ -639,7 +653,7 @@ def buscar_estudiante(request):
     else:
         form = DocumentoEstudianteForm()
 
-    return render(request, 'diagnostico/buscar_estudiante.html', {'form': form})
+    return render(request, 'diagnostico/estudiantes/buscar_estudiante.html', {'form': form})
 
 
 
@@ -649,7 +663,7 @@ def buscar_estudiante(request):
 #
 #
 
-@login_required
+@profesor_requerido
 def actualizar_respuestas(request, estudiante_id):
     estudiante = get_object_or_404(Estudiante, user_id=estudiante_id)
     preguntas = Pregunta.objects.all()[:24]
@@ -712,21 +726,24 @@ def actualizar_respuestas(request, estudiante_id):
 
         return response
 
-    return render(request, 'diagnostico/actualizar_respuestas.html', {
+    return render(request, 'diagnostico/estudiantes/actualizar_respuestas.html', {
         'estudiante': estudiante,
         'preguntas_forms': preguntas_forms
     })
 
+@profesor_requerido
 def todito(request):
     # Obtener parámetros de filtro (carrera y exportar a Excel)
-    carrera_id = request.GET.get('carrera')  # Puede ser None o una cadena vacía
+    carrera_id = request.GET.get('carrera', '')
+    if carrera_id == 'None':
+        carrera_id = ''
     exportar_excel = request.GET.get('exportar_excel')
 
     # Inicializar el queryset de respuestas
     respuestas = Respuesta.objects.all()
 
     # Filtrar por carrera si se selecciona una (y no es "Todas")
-    if carrera_id and carrera_id != "":  # Si se selecciona una carrera específica
+    if carrera_id:
         respuestas = respuestas.filter(estudianteFK__carrera_id=carrera_id)
 
     # Agrupar respuestas por estudiante
@@ -772,7 +789,7 @@ def todito(request):
         return response
 
     # Renderizar la plantilla con los datos
-    return render(request, 'diagnostico/todo.html', {
+    return render(request, 'diagnostico/informes/todas_las_respuestas.html', {
         'carreras': Carrera.objects.all(),  # Pasar todas las carreras
         'estudiantes_con_respuestas': estudiantes_con_respuestas,
         'carrera_seleccionada': carrera_id,  # No convertir a int si es None

@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correctas por Pregunta - Grupo de Matemáticas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+   
+</head>
+<body class="utec-sitio">
+    {% include "diagnostico/partials/cabecera.html" %}
+    <div class="utec-contenido">
+   
+    <div class="background-overlay"></div>
+
+    <div class="correctas-container">
+        <h1 class="correctas-title">Actualizar Respuestas de {{ estudiante.nombre }}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% for pregunta, form in preguntas_forms %}
+                <div class="exercise-card">
+                    <h3 class="exercise-title">{{ pregunta.descripcion }}</h3>
+                    <div class="exercise-options">
+                        {{ form.seleccion }}
+                                             
+
+                    </div>
+                    <hr>
+                    <br>
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </form>
+        <a href="?exportar_excel=1" class="btn-exportar">
+            Exportar Excel
+        </a>
+        <a href="{% url 'informes' %}" class="btn-volver">Volver a Informes</a>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Seleccionar todos los grupos de checkboxes
+            const gruposCheckboxes = document.querySelectorAll('.exercise-options');
+        
+            gruposCheckboxes.forEach(grupo => {
+                const checkboxes = grupo.querySelectorAll('input[type="checkbox"]');
+        
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            // Deseleccionar todos los demás checkboxes en el mismo grupo
+                            checkboxes.forEach(cb => {
+                                if (cb !== this) {
+                                    cb.checked = false;
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        
+            // Manejar el botón de deselección
+            const botonesDeseleccionar = document.querySelectorAll('.btn-deseleccionar');
+            botonesDeseleccionar.forEach(boton => {
+                boton.addEventListener('click', function() {
+                    const preguntaId = this.getAttribute('data-pregunta-id');
+                    const checkboxes = document.querySelectorAll(`input[name="pregunta_${preguntaId}_seleccion"]`);
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = false;
+                    });
+                });
+            });
+        });
+        </script>
+
+    </div>
+    {% include "diagnostico/partials/pie.html" %}
+</body>
+</html>

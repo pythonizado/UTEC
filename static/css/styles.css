@@ -1,181 +1,425 @@
-/* Estilos generales */
 @font-face {
     font-family: "Russo One";
     src: url("https://fonts.gstatic.com/s/russoone/v20/Z9XVDmdJQAmWm9Twab6UdMEEXjgbEw.woff2") format("woff2");
     font-display: swap;
 }
 
-.sigmar-regular {
-    font-family: "Sigmar", serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-
-  
-  .rowdies-regular {
-    font-family: "Rowdies", serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-  
-  .rowdies-bold {
-    font-family: "Rowdies", serif;
-    font-weight: 700;
-    font-style: normal;
-  }
-
-  .anton-regular {
-    font-family: "Anton", serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-  
-  .chango-regular {
-    font-family: "Chango", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-
-  .russo-one-regular {
-    font-family: "Russo One", serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-
 body {
+    --fondo: #ffffff;
+    --superficie: #f3f5f7;
+    --borde: #a7b4be;
+    --texto: #181b1e;
+    --texto-suave: #48535c;
+    --marca: #71c9f0;
+    --marca-clara: #00649b;
+    --error: #a61b32;
+    color: var(--texto);
+    color-scheme: light;
     font-family: "Russo One", serif;
+    min-height: 100vh;
     margin: 0;
     padding: 0;
-    background-color: #f4f4f4;
-    color: #333;
+
+    background: var(--fondo);
 }
 
-  
-
-header {
-    background-color: #00000036;
-    color: white;
-    padding: 20px 0;
-    text-align: center;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 2.5rem;
-}
-
-nav {
-    display: flex;
-    justify-content: center;
-    background-color: #002244;
-    padding: 10px;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin: 0 15px;
-    font-size: 1.1rem;
-}
-
-nav a:hover {
-    text-decoration: underline;
-}
-
-main {
-    padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-footer {
-    background-color: #003366;
-    color: white;
-    text-align: center;
-    padding: 10px 0;
-    margin-top: 20px;
-}
-
-/* Estilos responsive */
-@media (max-width: 768px) {
-    header h1 {
-        font-size: 2rem;
-    }
-
-    nav {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    nav a {
-        margin: 5px 0;
-    }
-
-    main {
-        padding: 10px;
-    }
-}
-
-@media (max-width: 480px) {
-    header h1 {
-        font-size: 1.5rem;
-    }
-
-    nav a {
-        font-size: 1rem;
-    }
-}
-
-/* Estilos para botones y enlaces */
-.btn {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: #007bff;
-    color: white;
-    text-decoration: none;
-    border-radius: 5px;
-    transition: background-color 0.3s;
-}
-
-.btn:hover {
-    background-color: #0056b3;
-}
-
-/* Estilos para tarjetas (cards) */
-.card {
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    margin: 20px 0;
-}
-
-.card h2 {
-    margin-top: 0;
-}
-
-/* Estilos para formularios */
-form {
+body:has(> .utec-pie) {
     display: flex;
     flex-direction: column;
 }
 
-form input, form textarea, form select {
-    margin-bottom: 15px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+body .background-overlay {
+    display: none;
 }
 
-form button {
-    padding: 10px 20px;
-    background-color: #276081;
-    color: white;
-    border: none;
-    border-radius: 5px;
+body::before {
+    content: none;
+}
+
+.utec-cabecera,
+.utec-pie {
+    box-sizing: border-box;
+    font-family: "Russo One", serif;
+    flex-shrink: 0;
+    width: 100%;
+    color: #181b1e;
+    background: #f3f5f7;
+}
+
+.utec-cabecera {
+    padding: 12px clamp(16px, 5vw, 64px);
+    border-bottom: 1px solid #d0d8de;
+    text-align: left;
+}
+
+.utec-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.utec-marca img,
+.utec-pie img {
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.utec-marca strong {
+    display: block;
+    font-size: clamp(1.05rem, 3vw, 1.55rem);
+}
+
+.utec-marca small {
+    display: block;
+    color: #48535c;
+}
+
+.utec-contenido {
+    flex: 1 0 auto;
+    min-width: 0;
+    display: flow-root;
+}
+
+.utec-pie {
+    margin: 0;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-top: 1px solid #d0d8de;
+    color: #48535c;
+    font-size: .82rem;
+    text-align: center;
+}
+
+.utec-pie strong {
+    color: #00649b;
+}
+
+.utec-panel {
+    box-sizing: border-box;
+    width: min(92%, 640px);
+    margin: 32px auto;
+    padding: clamp(16px, 4vw, 30px);
+    border-radius: 16px;
+    font-family: "Russo One", serif;
+}
+
+:is(
+    .utec-panel, .login-container, .register-container, .professor-container,
+    .estudiantes-container, .correctas-container, .opciones-container,
+    .success-container, .calculator
+) {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, .10);
+    color: var(--texto);
+}
+
+.exercise-card {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    color: var(--texto);
+}
+
+:is(h1, h2, h3, h4) {
+    color: var(--texto);
+}
+
+:is(label, p) {
+    color: #27323a;
+}
+
+a {
+    color: var(--marca-clara);
+}
+
+:is(input, select, textarea) {
+    box-sizing: border-box;
+    max-width: 100%;
+    background: #ffffff;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    accent-color: var(--marca);
+}
+
+:is(input, select, textarea):focus {
+    border-color: var(--marca);
+    box-shadow: 0 0 0 3px rgba(0, 100, 155, .18);
+}
+
+input[type="file"]::file-selector-button {
+    margin-inline-end: 10px;
+    padding: 6px 10px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    color: var(--marca-clara);
     cursor: pointer;
 }
 
-form button:hover {
-    background-color: #007bff;
+.exercise-options input:checked {
+    background: var(--marca);
+    border-color: var(--marca);
+}
+
+:is(button, a[class*="btn"], .calculator a, input[type="submit"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 10px 18px;
+    font-family: inherit;
+    max-width: 100%;
+    color: #17212a;
+    background: linear-gradient(135deg, #c7ebfb, var(--marca));
+    border: 1px solid var(--marca);
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 100, 155, .16);
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 160ms ease, box-shadow 160ms ease;
+}
+
+:is(button, a[class*="btn"], .calculator a, input[type="submit"]):hover {
+    filter: brightness(1.08);
+    box-shadow: 0 0 16px rgba(0, 100, 155, .24);
+}
+
+:is(.btn-volver, .btn-home, #btn-volver, #volver, #btn-menu, .btn-logout) {
+    color: var(--marca-clara);
+    background: #eef7fc;
+}
+
+:is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--marca-clara);
+    outline-offset: 3px;
+}
+
+table {
+    background: #ffffff;
+    color: var(--texto);
+}
+
+:is(th, td) {
+    color: var(--texto);
+    border-color: var(--borde);
+}
+
+th {
+    background: var(--superficie);
+}
+
+tbody tr:nth-child(even) {
+    background: #f3f5f7;
+}
+
+tbody tr:hover {
+    background: #e2f2fb;
+}
+
+.calculator :is(.tecla-calculadora, .bg-blue) {
+    background: #e2f2fb;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+}
+
+.errorlist {
+    color: var(--error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::file-selector-button {
+        transition: none;
+    }
+}
+
+/* Distribución de formularios, paneles e informes */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+:is(.login-container, .register-container, .professor-container,
+    .estudiantes-container, .correctas-container, .opciones-container,
+    .success-container) {
+    width: min(94%, 900px);
+    margin: clamp(24px, 6vw, 56px) auto;
+    padding: clamp(16px, 4vw, 32px);
+    text-align: center;
+}
+
+.login-container {
+    max-width: 420px;
+}
+
+:is(.register-container, .success-container) {
+    max-width: 640px;
+}
+
+:is(.register-container, .login-container) form {
+    display: grid;
+    gap: 14px;
+}
+
+form label {
+    margin-bottom: 6px;
+}
+
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    padding: 10px 12px;
+    font: inherit;
+}
+
+:is(.login-container, .register-container) :is(input, select, textarea) {
+    width: 100%;
+}
+
+.filtros-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: grid;
+    min-width: 0;
+    text-align: left;
+}
+
+:is(.btn-action, .btn-register, .btn-home, .btn-exportar, .btn-volver, .btn-save, .btn-logout) {
+    margin: 6px 4px;
+}
+
+.resultados {
+    margin-block: 20px;
+}
+
+:is(.correctas-container, .estudiantes-container, .opciones-container, .table-responsive) {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    margin-block: 14px;
+    border-collapse: collapse;
+}
+
+:is(th, td) {
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    overflow-wrap: anywhere;
+}
+
+.exercise-card {
+    padding: 16px;
+    border-radius: 12px;
+    margin-block: 12px;
+}
+
+.exercise-options label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.exercise-options input[type="checkbox"] {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--texto-suave);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.exercise-options input[type="checkbox"]:checked {
+    box-shadow: inset 0 0 0 3px var(--fondo);
+}
+
+/* Portada y calculadora */
+main:has(.calculator) {
+    padding: 24px 12px;
+}
+
+.calculator {
+    max-width: 500px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.calculator-display {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    min-height: 80px;
+    padding: 16px;
+    background: #181b1e;
+    font-size: 2rem;
+}
+
+.calculator-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 10px);
+    padding: clamp(8px, 3vw, 20px);
+}
+
+.calculator .button {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 14px 4px;
+    border-radius: 10px;
+    font-size: clamp(.75rem, 3vw, 1.1rem);
+    text-align: center;
+}
+
+/* Informe de todas las respuestas */
+.informe-respuestas.correctas-container {
+    width: min(96%, 1600px);
+    padding: clamp(12px, 2vw, 24px);
+}
+
+.informe-respuestas .respuestas-desplazamiento {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: 12px;
+}
+
+.informe-respuestas table {
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    font-size: .9rem;
+}
+
+.informe-respuestas :is(th, td) {
+    padding: 8px 10px;
+    min-width: 2.5rem;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.informe-respuestas :is(th, td):first-child {
+    min-width: 11rem;
+    text-align: left;
+}
+
+.informe-respuestas :is(th, td):nth-child(2) {
+    min-width: 7rem;
+}
+
+.informe-respuestas :is(th, td):nth-child(3) {
+    min-width: 8rem;
+    text-align: left;
 }

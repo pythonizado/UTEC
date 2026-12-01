@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correctas por Pregunta - Grupo de Matemáticas</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+    <!-- Fuente de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+   
+</head>
+<body class="utec-sitio">
+    {% include "diagnostico/partials/cabecera.html" %}
+    <div class="utec-contenido">
+    <!-- Pseudo-elemento para la imagen de fondo difuminada -->
+    <div class="background-overlay"></div>
+
+    <!-- Contenedor principal -->
+    <div class="correctas-container">
+        <h1 class="correctas-title">Correctas por Pregunta</h1>
+
+        <!-- Formulario de filtros -->
+        <form method="get" class="filtros-form">
+            <div class="form-group">
+                <label for="carrera">Filtrar por Carrera:</label>
+                <select name="carrera" id="carrera">
+                    <option value="">Todas</option>
+                    {% for carrera in carreras %}
+                        <option value="{{ carrera.id_carrera }}" {% if carrera_seleccionada == carrera.id_carrera %}selected{% endif %}>
+                            {{ carrera.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pregunta">Filtrar por Pregunta:</label>
+                <select name="pregunta" id="pregunta">
+                    
+                    {% for pregunta in preguntas %}
+                        <option value="{{ pregunta.id_pregunta }}" {% if pregunta_seleccionada == pregunta.id_pregunta %}selected{% endif %}>
+                            {{ pregunta.descripcion }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Filtrar</button>
+        </form>
+
+        <!-- Resultados -->
+        {% if total_correctas is not None %}
+            <div class="resultados">
+                <h2>Resultados:</h2>
+                <p>Total de respuestas correctas: {{ total_correctas }}</p>
+            </div>
+              <!-- Botón para exportar a Excel -->
+                <a href="{% querystring exportar_excel=1 %}" class="btn-exportar">
+                    Exportar a Excel
+                </a>
+            <!-- Tabla de respuestas correctas -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre del Estudiante</th>
+                        <th>Documento del Estudiante</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for respuesta in respuestas_correctas %}
+                        <tr>
+                            <td>{{ respuesta.estudianteFK.nombre }}</td>
+                            <td>{{ respuesta.estudianteFK.documento }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2">No hay respuestas correctas para los filtros seleccionados.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+        <!-- Botón de Volver a Informes -->
+        <a href="{% url 'informes' %}" class="btn-volver">Volver a Informes</a>
+    </div>
+    </div>
+    {% include "diagnostico/partials/pie.html" %}
+</body>
+</html>

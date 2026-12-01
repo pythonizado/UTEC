@@ -7,9 +7,16 @@
     <title>No Autorizado</title>
     <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+   
 </head>
-<body>
+<body class="utec-sitio">
+    {% include "diagnostico/partials/cabecera.html" %}
+    <div class="utec-contenido">
+    <main class="utec-panel">
     <h1>No tienes permiso para acceder a esta página.</h1>
     <a href="{% url 'home' %}">Volver al inicio</a>
+    </main>
+    </div>
+    {% include "diagnostico/partials/pie.html" %}
 </body>
 </html>

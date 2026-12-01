@@ -104,9 +104,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-'''STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, "static"),  # Ruta de la carpeta static
-]'''
+
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [
@@ -125,16 +123,18 @@ LOGIN_REDIRECT_URL = 'index'
 LOGOUT_REDIRECT_URL = 'home'
 
 
-CSRF_TRUSTED_ORIGINS = config(
-    'CSRF_TRUSTED_ORIGINS',
-    default=''
-).split(',')
+origenes_csrf = config('CSRF_TRUSTED_ORIGINS', default='')
 
+CSRF_TRUSTED_ORIGINS = []
+for origen in origenes_csrf.split(','):
+    origen = origen.strip()
+    if origen:
+        CSRF_TRUSTED_ORIGINS.append(origen)
 
 '''
 CSRF_TRUSTED_ORIGINS = [
     "https://utecdjango.onrender.com",
     "https://pythonizado27.pythonanywhere.com",
-    "http://127.0.0.1:8000",
-    "http://localhost:8000",
-]'''
+    "https://127.0.0.1:8000",
+    "https://localhost:8000",
+]'''    

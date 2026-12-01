@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes por Correctas en Dos Bloques </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    
+</head>
+<body class="utec-sitio">
+    {% include "diagnostico/partials/cabecera.html" %}
+    <div class="utec-contenido">
+    <!-- Pseudo-elemento para la imagen de fondo difuminada -->
+    <div class="background-overlay"></div>
+
+    <!-- Contenedor principal -->
+    <div class="estudiantes-container">
+        <h1 class="estudiantes-title">Estudiantes por Correctas en Dos Bloques</h1>
+
+        <!-- Formulario de filtros -->
+        <form method="get" class="filtros-form">
+            <div class="form-group">
+                <label for="carrera">Filtrar por Carrera:</label>
+                <select name="carrera" id="carrera">
+                    <option value="">Todas</option>
+                    {% for carrera in carreras %}
+                        <option value="{{ carrera.id_carrera }}" {% if carrera_seleccionada == carrera.id_carrera %}selected{% endif %}>
+                            {{ carrera.nombre }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="bloque1">Filtrar por Bloque 1:</label>
+                <select name="bloque1" id="bloque1">
+                    <option value="">Todos</option>
+                    {% for bloque in bloques_disponibles %}
+                        <option value="{{ bloque.0 }}" {% if bloque1_seleccionado == bloque.0 %}selected{% endif %}>
+                            {{ bloque.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="bloque2">Filtrar por Bloque 2:</label>
+                <select name="bloque2" id="bloque2">
+                    <option value="">Todos</option>
+                    {% for bloque in bloques_disponibles %}
+                        <option value="{{ bloque.0 }}" {% if bloque2_seleccionado == bloque.0 %}selected{% endif %}>
+                            {{ bloque.1 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="cantidad_correctas">Cantidad de Correctas:</label>
+                <select name="cantidad_correctas" id="cantidad_correctas">
+                    {% for i in "0123456" %}
+                        <option value="{{ i }}" {% if cantidad_correctas_seleccionada == i %}selected{% endif %}>
+                            {{ i }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-action">Filtrar</button>
+        </form>
+
+        <!-- Resultados -->
+        {% if estudiantes_filtrados %}
+            <div class="resultados">
+                <h2>Resultados:</h2>
+                <p>Estudiantes con {{ cantidad_correctas_seleccionada }} correctas en {{ bloque1_seleccionado }} y {{ bloque2_seleccionado }}:</p>
+
+                <!-- Tabla de estudiantes -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Documento</th>
+                            <th>Correctas en {{ bloque1_seleccionado }}</th>
+                            <th>Correctas en {{ bloque2_seleccionado }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for estudiante in estudiantes_filtrados %}
+                            <tr>
+                                <td>{{ estudiante.estudiante.nombre }}</td>
+                                <td>{{ estudiante.estudiante.documento }}</td>
+                                <td>{{ estudiante.correctas_bloque1 }}</td>
+                                <td>{{ estudiante.correctas_bloque2 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <!-- Botón para exportar a Excel -->
+                <a href="{% querystring exportar_excel=1 %}" class="btn-exportar">
+                    Exportar a Excel
+                </a>
+            </div>
+        {% elif request.GET %}
+            <p>No hay estudiantes que cumplan con los filtros seleccionados.</p>
+        {% endif %}
+
+      
+        <br>
+        <!-- Botón de Volver -->
+        <a href="{% url 'informes' %}" class="btn-action"  id="btn-volver">Volver a Informes</a>
+    </div>
+    </div>
+    {% include "diagnostico/partials/pie.html" %}
+</body>
+</html>
